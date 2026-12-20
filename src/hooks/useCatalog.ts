@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { CatalogRepository } from '../data/storage.port'
+import type { CatalogRepository, CatalogSnapshot } from '../data/storage.port'
 import type { Category, CategoryId, CatalogPatch, Product } from '../domain/catalog.types'
 import {
     createProduct,
@@ -8,7 +8,6 @@ import {
     setProductQuantity,
     stepProductQuantity
 } from '../domain/catalog.rules'
-
 interface UseCatalogOptions {
     repository: CatalogRepository
     initialCategories: Category[]
@@ -40,8 +39,10 @@ export function useCatalog({
     const [isDirty, setIsDirty] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
+    const skipNextSaveRef = useRef(false)
+
     // Evita guardar encima del snapshot inicial antes de terminar load()
-    const hasHydrateRef = useRef(false)
+    const hasHydratedRef = useRef(false)
 
     // 1. Hidratación inical desde el repositorio (offline- first)
     useEffect(() => {
@@ -64,7 +65,7 @@ export function useCatalog({
                 }
             } finally {
                 if (!cancelled) {
-                    hasHydrateRef.current = true
+                    hasHydratedRef.current = true
                     setIsLoading(false)
                 }
             }
@@ -78,7 +79,12 @@ export function useCatalog({
 
     // 2. Persistencia automática cada vez que cambian categorías o productos
     useEffect(() => {
-        if (!hasHydrateRef.current) return
+        if (!hasHydratedRef.current) return
+
+        if (skipNextSaveRef.current) {
+            skipNextSaveRef.current = false
+            return
+        }
 
         let cancelled = false
         async function persist() {
@@ -90,10 +96,12 @@ export function useCatalog({
                 })
                 if (!cancelled) {
                     setError(null)
+                    setIsDirty(false)
                 }
             } catch {
                 if (!cancelled) {
-                    setError("No se pudo guardar localmente. Revisa el espacio del navegador.")
+                    setIsDirty(true)
+                    setError("Guardado local. Se sincronizará cuando haya conexión.")
                 }
             }
         }
@@ -105,7 +113,13 @@ export function useCatalog({
     }, [categories, products, repository])
 
 
-
+    const applyRemoteSnapshot = useCallback((snapshot: CatalogSnapshot) => {
+        skipNextSaveRef.current = true
+        setCategories(snapshot.categories)
+        setProducts(snapshot.products)
+        setIsDirty(false)
+        setError(null)
+    }, [])
 
 
     // --- Acciones CRUD de productos ---
@@ -220,6 +234,7 @@ export function useCatalog({
         clearMissingQuantities,
         addCategory,
         markSynced,
+        applyRemoteSnapshot,
     }
 }
 

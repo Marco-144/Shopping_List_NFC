@@ -9,9 +9,10 @@ import { CatalogView } from "./views/CatalogView"
 import { MissingView } from "./views/MissingView"
 import { SettingsView } from "./views/SettingsView"
 import { DEFAULT_PRODUCTS, DEFAULT_CATEGORIES } from "./data/seed"
+import { CachedCloudCatalogRepository } from "./data/cachedCloud.repo"
 
 export default function App() {
-    const repository = useMemo(() => new LocalStorageCatalogRepository(), [])
+    const repository = useMemo(() => new CachedCloudCatalogRepository(), [])
 
     const {
         categories,
@@ -28,6 +29,7 @@ export default function App() {
         stepQuantity,
         clearMissingQuantities,
         addCategory,
+        applyRemoteSnapshot,
     } = useCatalog({
         repository,
         initialCategories: DEFAULT_CATEGORIES,
@@ -45,13 +47,24 @@ export default function App() {
     useEffect(() => {
         const goOnline = () => setIsOnline(true)
         const goOffline = () => setIsOnline(false)
+
+        repository.load().then((snap) => snap && applyRemoteSnapshot(snap))
         window.addEventListener('online', goOnline)
         window.addEventListener('offline', goOffline)
+
         return () => {
             window.removeEventListener('online', goOnline)
             window.removeEventListener('offline', goOffline)
         }
-    }, [])
+    }, [repository, applyRemoteSnapshot])
+
+    useEffect(() => {
+        if (!isOnline) return
+        const unsubscribe = repository.subscribe((remoteSnap) => {
+            applyRemoteSnapshot(remoteSnap)
+        })
+        return () => unsubscribe()
+    }, [repository, isOnline, applyRemoteSnapshot])
 
     const openCreateModal = () => {
         setEditingProduct(null)
