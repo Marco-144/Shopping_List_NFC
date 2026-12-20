@@ -39,8 +39,8 @@ export default function App() {
     const [searchQuery, setSearchQuery] = useState('')
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [editingProduct, setEditingProduct] = useState<Product | null>(null)
-    const [isOnline, setIsOnline] = useState(() => 
-        typeof navigation !== 'undefined' ? navigator.onLine : true
+    const [isOnline, setIsOnline] = useState(() =>
+        typeof navigator !== 'undefined' ? navigator.onLine : true
     )
 
     useEffect(() => {
@@ -92,7 +92,7 @@ export default function App() {
                 searchQuery={searchQuery}
                 onSearchChance={setSearchQuery}
                 onOpenAddModal={openCreateModal} />
-            
+
             {error && (
                 <div
                     role="alert"
@@ -111,7 +111,7 @@ export default function App() {
             {isLoading ? (
                 <p style={{ padding: 24, textAlign: 'center', color: 'var(--text-secondary)' }}>
                     Cargando lista...
-                </p>    
+                </p>
             ) : activeTab === 'catalog' ? (
                 <CatalogView
                     categories={categories}
@@ -119,7 +119,7 @@ export default function App() {
                     searchQuery={searchQuery}
                     onStep={stepQuantity}
                     onSetQuantity={setQuantity}
-                    onEditProduct={openEditModal} />    
+                    onEditProduct={openEditModal} />
             ) : activeTab === 'missing' ? (
                 <MissingView
                     categories={categories}
@@ -149,6 +149,6 @@ export default function App() {
                 onCreate={addProduct}
                 onUpdate={updateProduct}
                 onDelete={removeProduct} />
-        </div> 
+        </div>
     );
 }
