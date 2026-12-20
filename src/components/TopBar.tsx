@@ -1,4 +1,4 @@
-import { Plus, Search, X } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 
 interface TopBarProps {
     title: string
@@ -23,17 +23,42 @@ export function TopBar({
                 zIndex: 20,
                 backgroundColor: 'var(--bg-surface)',
                 borderBottom: '1px solid var(--border-subtle)',
-                paddingTop: 'calc(12px + var(--safe-top)',
+                paddingTop: 'calc(18px + var(--safe-top)',
                 paddingInline: 16,
                 paddingBottom: 12,
             }}>
             <div
                 style={{
-                    display: 'flex',
+                    display: "flex",
                     alignItems: 'center',
-                    gap: 12,
-                    marginBottom: 10,
+                    alignContent: 'space-between',
+                    gap: 70,
+                    marginBottom: 20,
                 }}>
+
+                <div style={{ minWidth: 0 }}>
+                    <h1 
+                        style={{
+                            margin: 0,
+                            fontSize: '1.68rem',
+                            fontFamily: 'cursive',
+                            fontWeight: 700,
+                            color: 'var(--brand-primary)',
+                        }}>
+                        {title}
+                    </h1>
+                    {subtitle && (
+                        <p
+                            style={{
+                                margin: 0,
+                                fontSize: 'var(--text-xs)',
+                                color: 'var(--text-secondary)',
+                            }}>
+                            {subtitle}
+                        </p>
+                    )}
+                </div>
+
                 <button
                     type="button"
                     onClick={onOpenAddModal}
@@ -51,28 +76,6 @@ export function TopBar({
                     }}>
                     <Plus size={22} strokeWidth={2.4} />
                 </button>
-
-                <div style={{ minWidth: 0 }}>
-                    <h1 
-                        style={{
-                            margin: 0,
-                            fontSize: 'var(--text-lg)',
-                            fontWeight: 700,
-                            color: 'var(--brand-primary)',
-                        }}>
-                        {title}
-                    </h1>
-                    {subtitle && (
-                        <p
-                            style={{
-                                margin: 0,
-                                fontSize: 'var(--text-xs)',
-                                color: 'var(--text-secondary)',
-                            }}>
-                            {subtitle}
-                        </p>
-                    )}
-                </div>
             </div>
 
             <label
@@ -98,7 +101,7 @@ export function TopBar({
                         outline: 'none',
                         fontSize: 'var(--text-base)',
                     }} />
-                {searchQuery && (
+                {/* {searchQuery && (
                     <button
                         type="button"
                         onClick={() => onSearchChance("")}
@@ -113,7 +116,7 @@ export function TopBar({
                         }}>
                         <X size={16} />
                     </button>
-                )}
+                )} */}
             </label>
         </header>
     );

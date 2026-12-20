@@ -6,7 +6,7 @@ import {
     patchProduct,
     selectMissingProducts,
     setProductQuantity,
-    stepProductQuantity,
+    stepProductQuantity
 } from '../domain/catalog.rules'
 
 interface UseCatalogOptions {
@@ -151,7 +151,7 @@ export function useCatalog({
     }, [])
 
     const stepQuantity = useCallback((productId: string, delta: number) => {
-        setProducts((prev) => setProductQuantity(prev, productId, delta))
+        setProducts((prev) => stepProductQuantity(prev, productId, delta))
         setIsDirty(true)
     }, [])
 

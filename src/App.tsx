@@ -1,57 +1,142 @@
-import { useState } from "react"
+import { useState, useMemo, useEffect } from "react"
+import { LocalStorageCatalogRepository } from "./data/localStorage.repo"
 import type { Product } from "./domain/catalog.types"
-import { createProduct, selectMissingProducts, stepProductQuantity } from "./domain/catalog.rules"
-
-const INITIAL_PRODUCTS: Product[] = [
-    createProduct({
-        id: 'prod-milk',
-        name: "Leche entera",
-        categoryId: "dairy",
-        icon: "milk",
-        unit: "lt",
-        now: 1
-    }),
-]
+import { useCatalog } from "./hooks/useCatalog"
+import { TopBar } from "./components/TopBar"
+import { BottomNav, type AppTab } from "./components/BottomNav"
+import { AddProductModal } from "./components/AddProductModal"
+import { CatalogView } from "./views/CatalogView"
+import { MissingView } from "./views/MissingView"
+import { SettingsView } from "./views/SettingsView"
+import { DEFAULT_PRODUCTS, DEFAULT_CATEGORIES } from "./data/seed"
 
 export default function App() {
-    const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS)
+    const repository = useMemo(() => new LocalStorageCatalogRepository(), [])
 
-    const handleStep = (id: string, delta: number) => {
-        setProducts((prev) => stepProductQuantity(prev, id, delta))
+    const {
+        categories,
+        products,
+        missingProducts,
+        missingCount,
+        isLoading,
+        isDirty,
+        error,
+        addProduct,
+        updateProduct,
+        removeProduct,
+        setQuantity,
+        stepQuantity,
+        clearMissingQuantities,
+        addCategory,
+    } = useCatalog({
+        repository,
+        initialCategories: DEFAULT_CATEGORIES,
+        initialProducts: DEFAULT_PRODUCTS
+    })
+
+    const [activeTab, setActiveTab] = useState<AppTab>('catalog')
+    const [searchQuery, setSearchQuery] = useState('')
+    const [isModalOpen, setIsModalOpen] = useState(false)
+    const [editingProduct, setEditingProduct] = useState<Product | null>(null)
+    const [isOnline, setIsOnline] = useState(() => 
+        typeof navigation !== 'undefined' ? navigator.onLine : true
+    )
+
+    useEffect(() => {
+        const goOnline = () => setIsOnline(true)
+        const goOffline = () => setIsOnline(false)
+        window.addEventListener('online', goOnline)
+        window.addEventListener('offline', goOffline)
+        return () => {
+            window.removeEventListener('online', goOnline)
+            window.removeEventListener('offline', goOffline)
+        }
+    }, [])
+
+    const openCreateModal = () => {
+        setEditingProduct(null)
+        setIsModalOpen(true)
     }
 
-    const missingCount = selectMissingProducts(products).length
+    const openEditModal = (product: Product) => {
+        setEditingProduct(product)
+        setIsModalOpen(true)
+    }
+
+    const subtitle = !isOnline
+        ? 'Sin conexión - Guardado local'
+        : activeTab === 'missing'
+            ? ''
+            : ''
 
     return (
-        <main style={{padding: 16, fontFamily: "system-ui, sans-serif" }}>
-            <h1>Despensa</h1>
-            <p>Faltantes: {missingCount}</p>
-
-            {products.map((item) => (
-                <div 
-                    key={item.id}
+        <div style={{
+            minHeight: '100dvh',
+            paddingBottom: 'calc(var(--nav-height) + var(--safe-bottom) + 12px)'
+        }}>
+            <TopBar
+                title="Despensa Faltante"
+                subtitle={subtitle}
+                searchQuery={searchQuery}
+                onSearchChance={setSearchQuery}
+                onOpenAddModal={openCreateModal} />
+            
+            {error && (
+                <div
+                    role="alert"
                     style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "12px 0",
-                        borderBottom: "1px solid #e5e7eb",
-                    }}
-                >
-                    <span>
-                        {item.name} {item.unit ? `(${item.unit})` : ''}
-                    </span>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <button type="button" onClick={() => handleStep(item.id, -1)}>
-                            -
-                        </button>
-                        <strong>{item.quantity}</strong>
-                        <button type="button" onClick={() => handleStep(item.id, 1)}>
-                            +
-                        </button>
-                    </div>
+                        margin: '12px 12px 0',
+                        padding: '10px 12px',
+                        borderRadius: 'var(--radius-sm)',
+                        backgroundColor: '#fdecec',
+                        color: 'var(--danger)',
+                        fontSize: 'var(--text-sm)'
+                    }}>
+                    {error}
                 </div>
-            ))}
-        </main>
+            )}
+
+            {isLoading ? (
+                <p style={{ padding: 24, textAlign: 'center', color: 'var(--text-secondary)' }}>
+                    Cargando lista...
+                </p>    
+            ) : activeTab === 'catalog' ? (
+                <CatalogView
+                    categories={categories}
+                    products={products}
+                    searchQuery={searchQuery}
+                    onStep={stepQuantity}
+                    onSetQuantity={setQuantity}
+                    onEditProduct={openEditModal} />    
+            ) : activeTab === 'missing' ? (
+                <MissingView
+                    categories={categories}
+                    missingProducts={missingProducts}
+                    onSetQuantity={setQuantity}
+                    onStep={stepQuantity}
+                    onClearAll={clearMissingQuantities} />
+            ) : (
+                <SettingsView
+                    categories={categories}
+                    products={products}
+                    isOnline={isOnline}
+                    isDirty={isDirty}
+                    onAddCategory={addCategory} />
+            )}
+
+            <BottomNav
+                activeTab={activeTab}
+                missingCount={missingCount}
+                onSelectTab={setActiveTab} />
+
+            <AddProductModal
+                isOpen={isModalOpen}
+                categories={categories}
+                editingProduct={editingProduct}
+                onClose={() => setIsModalOpen(false)}
+                onCreate={addProduct}
+                onUpdate={updateProduct}
+                onDelete={removeProduct} />
+        </div> 
     );
 }

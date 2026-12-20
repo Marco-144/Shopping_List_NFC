@@ -1,4 +1,4 @@
-import { BadgeExclamationPoint, ClipboardList, Layers, Settings } from "lucide-react";
+import { ClipboardList, Layers, Settings } from "lucide-react";
 
 export type AppTab = 'catalog' | 'missing' | 'settings'
 
