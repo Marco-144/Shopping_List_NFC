@@ -1,5 +1,4 @@
 import { useState, useMemo, useEffect } from "react"
-import { LocalStorageCatalogRepository } from "./data/localStorage.repo"
 import type { Product } from "./domain/catalog.types"
 import { useCatalog } from "./hooks/useCatalog"
 import { TopBar } from "./components/TopBar"
