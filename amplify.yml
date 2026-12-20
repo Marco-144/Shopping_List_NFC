@@ -5,6 +5,7 @@ frontend:
       commands:
         - corepack enable || true
         - pnpm --version
+        - pnpm config set strict-dep-builds false
         - pnpm install --frozen-lockfile
     build:
       commands:
