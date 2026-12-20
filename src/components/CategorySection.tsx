@@ -15,7 +15,7 @@ interface CategorySectionProps {
 export function CategorySection({
     category,
     products,
-    defaultCollapsed = true,
+    defaultCollapsed = false,
     onStep,
     onSetQuantity,
     onEditProduct,

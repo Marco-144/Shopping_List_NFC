@@ -18,32 +18,41 @@ export function TopBar({
     return (
         <header
             style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 14,
+                width: '100%',
+                maxWidth: '100%',
+                boxSizing: 'border-box',
                 position: 'sticky',
                 top: 0,
                 zIndex: 20,
                 backgroundColor: 'var(--bg-surface)',
                 borderBottom: '1px solid var(--border-subtle)',
-                paddingTop: 'calc(18px + var(--safe-top)',
+                paddingTop: 'calc(18px + var(--safe-top, 0px))',
                 paddingInline: 16,
                 paddingBottom: 12,
             }}>
             <div
                 style={{
-                    display: "flex",
+                    display: 'flex',
                     alignItems: 'center',
-                    alignContent: 'space-between',
-                    gap: 70,
-                    marginBottom: 20,
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    width: '100%',
+                    minWidth: 0,
                 }}>
-
-                <div style={{ minWidth: 0 }}>
-                    <h1 
+                <div style={{ minWidth: 0, flex: 1 }}>
+                    <h1
                         style={{
                             margin: 0,
                             fontSize: '1.68rem',
                             fontFamily: 'cursive',
                             fontWeight: 700,
                             color: 'var(--brand-primary)',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
                         }}>
                         {title}
                     </h1>
@@ -83,40 +92,31 @@ export function TopBar({
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
+                    width: '100%',
+                    minWidth: 0,
+                    boxSizing: 'border-box',
                     backgroundColor: 'var(--bg-muted)',
                     borderRadius: 'var(--radius-md)',
                     paddingInline: 12,
                     height: 44,
                 }}>
-                <Search size={18} color='var(--text-muted)' />
-                <input 
+                <Search size={18} color="var(--text-muted)" style={{ flexShrink: 0 }} />
+                <input
                     type="search"
                     value={searchQuery}
                     onChange={(e) => onSearchChance(e.target.value)}
                     aria-label="Buscar producto"
                     style={{
                         flex: 1,
+                        width: '100%',
+                        minWidth: 0,
+                        boxSizing: 'border-box',
                         border: 'none',
                         background: 'transparent',
                         outline: 'none',
                         fontSize: 'var(--text-base)',
-                    }} />
-                {/* {searchQuery && (
-                    <button
-                        type="button"
-                        onClick={() => onSearchChance("")}
-                        aria-label="Limpiar búsqueda"
-                        style={{
-                            border: 'none',
-                            background: 'transparent',
-                            padding: 4,
-                            display: 'grid',
-                            placeItems: 'center',
-                            color: 'var(--text-secondary)',
-                        }}>
-                        <X size={16} />
-                    </button>
-                )} */}
+                    }}
+                />
             </label>
         </header>
     );
